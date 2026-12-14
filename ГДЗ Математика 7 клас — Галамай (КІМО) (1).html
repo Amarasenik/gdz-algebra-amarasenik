@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гдз контрольні алгебра — 7 клас (Галамай, КІМО)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,500;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Grid notebook pattern for book cover replica */
+        .notebook-grid {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(59, 130, 246, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(59, 130, 246, 0.22) 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 selection:bg-lime-400 selection:text-black">
+
+    <!-- 1. Top Black Navigation Bar (Strictly matching mockup) -->
+    <header class="sticky top-0 z-30 bg-[#0a0a0a] text-white shadow-md">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center gap-4">
+            <!-- Three clean white horizontal lines hamburger button -->
+            <button id="hamburgerBtn" aria-label="Меню" class="p-2 -ml-2 rounded-xl hover:bg-white/10 active:scale-95 transition flex flex-col justify-center items-start gap-[5px] w-11 h-11 shrink-0">
+                <span class="block w-7 h-[3.5px] bg-white rounded-full"></span>
+                <span class="block w-8 h-[3.5px] bg-white rounded-full"></span>
+                <span class="block w-8 h-[3.5px] bg-white rounded-full"></span>
+            </button>
+
+            <!-- Vibrant Neon-Lime Title -->
+            <a href="#" onclick="resetFilter(); return false;" class="font-black italic tracking-tight text-xl sm:text-2xl text-[#84cc16] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] truncate">
+                Гдз контрольні алгебра
+            </a>
+        </div>
+    </header>
+
+    <!-- Slide-out Navigation Drawer -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="navDrawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#111111] text-white transform -translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl border-r border-white/10">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+            <div>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Розділи збірника</span>
+                <h2 class="font-black italic text-lg text-[#84cc16]">Математика 7 клас</h2>
+            </div>
+            <button id="closeDrawerBtn" class="p-2 rounded-xl text-slate-300 hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <nav class="p-3 flex-1 space-y-1.5 overflow-y-auto">
+            <button onclick="filterPages('all')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-bold text-sm bg-white/10 text-[#a3e635] transition">
+                <i data-lucide="home" class="w-4 h-4"></i> Головна (Всі сторінки)
+            </button>
+            <button onclick="filterPages('to1')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-bold text-sm text-slate-200 hover:bg-white/10 transition">
+                <i data-lucide="calculator" class="w-4 h-4 text-[#84cc16]"></i> ТО №1: Рівняння (С. 9 – С. 11)
+            </button>
+            <button onclick="filterPages('to2')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-bold text-sm text-slate-200 hover:bg-white/10 transition">
+                <i data-lucide="superscript" class="w-4 h-4 text-[#84cc16]"></i> ТО №2: Степінь і одночлени (С. 12 – С. 15)
+            </button>
+            <button onclick="openAddPageModal(); closeDrawer();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-bold text-sm text-slate-200 hover:bg-white/10 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-blue-400"></i> Додати нову сторінку
+            </button>
+            <button onclick="openViewer(pagesData[0].page); closeDrawer();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-bold text-sm text-slate-200 hover:bg-white/10 transition">
+                <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i> Додати фото відповіді
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/10 text-xs text-slate-400 space-y-2">
+            <p>Збірник: Галамай, КІМО (7 клас)</p>
+            <button onclick="resetAllCustomPhotos()" class="text-rose-400 hover:text-rose-300 underline font-medium">
+                Скинути завантажені фото
+            </button>
+        </div>
+    </aside>
+
+    <!-- 2. Main Centered Content Container (White Card / Mockup Layout) -->
+    <main class="flex-1 w-full max-w-2xl mx-auto bg-white shadow-sm sm:my-6 sm:rounded-3xl border-x sm:border border-slate-200/80 px-4 sm:px-8 py-6 sm:py-8 flex flex-col items-center">
+
+        <!-- Neon-Lime Uppercase Subtitle Banner -->
+        <h1 class="text-center font-black italic uppercase tracking-wide text-lg sm:text-2xl text-[#84cc16] mb-5 select-none">
+            7 КЛАСС АЛГЕБРА ГЕОМЕТРІЯ
+        </h1>
+
+        <!-- Centered Textbook Cover Image Replica (with option to upload real cover photo) -->
+        <div class="relative group w-60 sm:w-68 mx-auto mb-6">
+            <div id="coverContainer" class="w-full aspect-[3/4.2] rounded-xl overflow-hidden shadow-xl border border-slate-300 bg-white relative select-none transition transform group-hover:scale-[1.01]">
+                <!-- Custom uploaded cover image if user replaces it -->
+                <img id="customCoverImg" src="" alt="Обкладинка Математика 7 клас Галамай КІМО" class="hidden w-full h-full object-cover">
+
+                <!-- Crisp Realistic Replica of the Galamay KIMO 7th Grade Cover -->
+                <div id="defaultCoverReplica" class="w-full h-full flex flex-col justify-between bg-gradient-to-b from-[#3d8b7d] via-[#7eb8a8] to-[#d9ece6] p-3 relative overflow-hidden">
+                    <!-- Top Author & Subtitle -->
+                    <div class="text-center z-10 pt-0.5">
+                        <p class="text-right pr-2 text-[11px] italic font-serif text-emerald-950/80 font-semibold">Галамай</p>
+                        <p class="text-[12px] sm:text-[13px] font-extrabold italic text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] leading-tight">
+                            Методичні рекомендації
+                        </p>
+                        <div class="h-[1.5px] bg-blue-900/40 w-full my-1.5"></div>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#1e3a8a] drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]">
+                            МАТЕМАТИКА
+                        </h2>
+                    </div>
+
+                    <!-- Center Pink Splash + Number 7 -->
+                    <div class="relative flex flex-col items-center justify-center my-1 z-10">
+                        <div class="w-28 h-14 bg-pink-400/60 -rotate-12 rounded-full blur-[1px] absolute"></div>
+                        <span class="relative text-4xl sm:text-5xl font-black text-[#fde047] drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)] leading-none">
+                            7
+                        </span>
+                        <span class="relative text-[10px] font-black tracking-widest text-[#fef08a] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] mt-0.5">
+                            КЛАС
+                        </span>
+                    </div>
+
+                    <!-- Squared Notebook Sheet Area -->
+                    <div class="notebook-grid flex-1 mx-1 rounded-md border border-slate-400/50 p-2.5 flex flex-col justify-between relative shadow-inner">
+                        <!-- Handwritten-style "Контрольна на 12" -->
+                        <div class="relative pt-1">
+                            <p class="text-blue-700/85 font-serif italic font-bold text-sm sm:text-base -rotate-12 ml-2">
+                                Контрольна
+                            </p>
+                            <div class="w-full h-[1.5px] bg-rose-500/70 -rotate-12 -mt-1"></div>
+                            <div class="flex items-center justify-end gap-1.5 pr-1 -mt-1">
+                                <span class="text-blue-700/85 font-serif italic text-xs -rotate-12">на</span>
+                                <span class="text-rose-600/90 font-black text-2xl sm:text-3xl leading-none -rotate-6">12</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Book Title -->
+                        <div class="text-center my-auto py-1">
+                            <p class="text-[11px] sm:text-xs font-extrabold italic text-[#1e3a8a] leading-snug">
+                                Збірник завдань для<br>тематичного оцінювання<br>знань
+                            </p>
+                        </div>
+
+                        <!-- Publisher KIMO -->
+                        <div class="text-left pl-2">
+                            <span class="text-sm sm:text-base font-black tracking-wider text-purple-800/80">
+                                КІМО
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtle button to upload own cover photo -->
+            <label class="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400 hover:text-blue-600 cursor-pointer transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                <span>Замінити фото обкладинки</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)">
+            </label>
+        </div>
+
+        <!-- Bold Black Heading: "Відповіді:" -->
+        <div class="w-full max-w-xs mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-black italic text-black mb-4 text-left pl-4 sm:pl-6">
+                Відповіді:
+            </h2>
+
+            <!-- Interactive Vertical List of Clickable Page Numbers (С. 9 - С. 15) -->
+            <ul id="pagesList" class="space-y-3 pl-10 sm:pl-14">
+                <!-- Populated dynamically by JS -->
+            </ul>
+
+            <!-- Add New Page Button -->
+            <div class="mt-7 pl-8 sm:pl-12">
+                <button onclick="openAddPageModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Додати сторінку (С. 16...)</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 3. Interactive Image Viewer Modal / Lightbox -->
+    <div id="imageViewerModal" class="fixed inset-0 z-50 hidden flex-col bg-black/95 text-white backdrop-blur-md">
+        <!-- Viewer Top Toolbar -->
+        <div class="px-4 py-3 bg-[#111111] border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="viewerPageBadge" class="px-3 py-1 rounded-lg bg-[#84cc16] text-black font-black italic text-sm sm:text-base shrink-0">
+                    С. 9
+                </span>
+                <div class="min-w-0">
+                    <h3 id="viewerTopicTitle" class="font-bold text-xs sm:text-sm text-white truncate">
+                        Тематичне оцінювання №1
+                    </h3>
+                    <p id="viewerSubInfo" class="text-[11px] text-slate-400 truncate">
+                        Алгебра • 7 клас (Галамай, КІМО)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Zoom & Close Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="changeZoom(-0.2)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Зменшити">
+                    <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                </button>
+                <span id="zoomLevelText" class="text-xs font-mono w-11 text-center hidden sm:inline">100%</span>
+                <button onclick="changeZoom(0.2)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Збільшити">
+                    <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                </button>
+                <button onclick="resetZoom()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition hidden sm:flex" title="Скинути масштаб">
+                    <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="downloadCurrentSheet()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Завантажити картинку PNG">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+                <button onclick="closeViewer()" class="p-2 ml-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition" title="Закрити">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Viewer Image Stage (Scrollable & Zoomable) -->
+        <div id="viewerStage" class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 relative touch-pan-x touch-pan-y">
+            <div id="imageWrapper" class="transition-transform duration-150 ease-out origin-center">
+                <img id="viewerImage" src="" alt="Відповіді на сторінку" class="max-w-full max-h-[72vh] rounded-xl shadow-2xl border border-white/15 bg-white object-contain select-none">
+            </div>
+        </div>
+
+        <!-- Viewer Bottom Controls: Prev/Next Page & Upload Photo -->
+        <div class="px-4 py-3 bg-[#111111] border-t border-white/10 shrink-0">
+            <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <!-- Previous / Next Page Buttons -->
+                <div class="flex items-center gap-2">
+                    <button id="prevPageBtn" onclick="navigatePage(-1)" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-xs sm:text-sm font-bold transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Попередня
+                    </button>
+                    <button id="nextPageBtn" onclick="navigatePage(1)" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-xs sm:text-sm font-bold transition">
+                        Наступна <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Upload/Replace Photo for Current Page -->
+                <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#84cc16] hover:bg-[#a3e635] text-black text-xs sm:text-sm font-black cursor-pointer shadow-lg shadow-lime-500/20 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Завантажити фото відповіді</span>
+                    <input type="file" id="pagePhotoInput" accept="image/*" class="hidden" onchange="handlePagePhotoUpload(event)">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Page Modal -->
+    <div id="addPageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-black text-lg text-slate-900">Додати сторінку ГДЗ</h3>
+                <button onclick="closeAddPageModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="addPageForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Номер сторінки</label>
+                    <input type="number" id="newPageNumber" min="1" max="300" required placeholder="Напр. 16" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-blue-600 outline-none font-bold text-slate-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Розділ / Тема</label>
+                    <select id="newPageCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-blue-600 outline-none font-semibold text-slate-900">
+                        <option value="to1">ТО №1 • Рівняння</option>
+                        <option value="to2">ТО №2 • Степінь і одночлени</option>
+                        <option value="geometry">Геометрія</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Назва роботи (необов'язково)</label>
+                    <input type="text" id="newPageTitle" placeholder="Напр. Контрольна робота №4" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:border-blue-600 outline-none text-sm text-slate-900">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddPageModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-100">
+                        Скасувати
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#1d4ed8] hover:bg-blue-800 text-white shadow-md">
+                        Додати
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#111111] text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-white/10">
+        <span class="w-2 h-2 rounded-full bg-[#84cc16]"></span>
+        <span id="toastText">Збережено!</span>
+    </div>
+
+    <script>
+        // Exact Galamay 7th Grade Algebra solutions for pages С. 9 – С. 15
+        const DEFAULT_PAGES = [
+            {
+                page: 9,
+                category: 'to1',
+                subject: 'Алгебра • ТО № 1 (Рівняння)',
+                title: 'Тематичне оцінювання № 1 • Варіант 1',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 1 (Рівняння)',
+                    'ВАРІАНТ 1 — Сторінка 9',
+                    '1. Розв’яжіть рівняння:',
+                    '  1) (2/9)x = 1,8  =>  x = 1,8 : (2/9) = (18/10) · (9/2) = 81/10 = 8,1.',
+                    '  2) -4x = 2  =>  x = 2 : (-4) = -0,5.',
+                    '  3) 9x - 8 = 4x + 12  =>  9x - 4x = 12 + 8  =>  5x = 20  =>  x = 4.',
+                    '  4) 9 - 7(x + 3) = 5 - 6x  =>  9 - 7x - 21 = 5 - 6x  =>  -x = 17  =>  x = -17.',
+                    '  Відповідь: 1) 8,1;  2) -0,5;  3) 4;  4) -17.',
+                    '',
+                    '2. Задача про ящики з яблуками (разом 122 кг):',
+                    '  Нехай у I ящику x кг, тоді у II — (x + 14) кг, а у III — 2x кг.',
+                    '  x + (x + 14) + 2x = 122  =>  4x + 14 = 122  =>  4x = 108  =>  x = 27 (кг).',
+                    '  II ящик: 27 + 14 = 41 (кг);   III ящик: 2 · 27 = 54 (кг).',
+                    '  Відповідь: 27 кг, 41 кг, 54 кг.',
+                    '',
+                    '3. Розв’яжіть рівняння:  7x - (4x + 3) = 3x + 2',
+                    '  7x - 4x - 3 = 3x + 2  =>  3x - 3x = 2 + 3  =>  0 · x = 5.',
+                    '  Відповідь: коренів немає.',
+                    '',
+                    '4. При якому значенні a рівняння (a + 3)x = 12 має корінь x = 4?',
+                    '  Підставимо x = 4:  (a + 3) · 4 = 12  =>  a + 3 = 3  =>  a = 0.',
+                    '  Відповідь: при a = 0.'
+                ]
+            },
+            {
+                page: 10,
+                category: 'to1',
+                subject: 'Алгебра • ТО № 1 (Рівняння)',
+                title: 'Тематичне оцінювання № 1 • Варіант 2 і Варіант 3',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 1 — Сторінка 10',
+                    'ВАРІАНТ 2',
+                    '1. 1) (3/7)x = 2,1  =>  x = 2,1 · 7 : 3 = 4,9;    2) -9x = 3  =>  x = -1/3.',
+                    '   3) 6x - 15 = 4x + 11  =>  2x = 26  =>  x = 13.',
+                    '   4) 6 - 8(x + 2) = 3 - 7x  =>  -10 - 8x = 3 - 7x  =>  x = -13.',
+                    '2. Секції (147 учнів): волейб. — x, баскетб. — 2x, футб. — (x + 23).',
+                    '   x + 2x + (x + 23) = 147  =>  4x = 124  =>  x = 31 (волейб.).',
+                    '   Футбольна: 31 + 23 = 54;   Баскетбольна: 2 · 31 = 62.',
+                    '   Відповідь: 54, 31 та 62 учні.',
+                    '3. 9x - (5x - 4) = 4x + 4  =>  4x + 4 = 4x + 4  =>  0 · x = 0 (будь-яке число).',
+                    '4. (a - 2) · 5 = 35  =>  a - 2 = 7  =>  a = 9.   Відповідь: a = 9.',
+                    '',
+                    'ВАРІАНТ 3',
+                    '1. 1) (5/6)x = 3,5  =>  x = 3,5 · 6 : 5 = 4,2;    2) -15x = 5  =>  x = -1/3.',
+                    '   3) 8x - 11 = 3x + 14  =>  5x = 25  =>  x = 5.',
+                    '   4) 17 - 12(x + 1) = 9 - 11x  =>  5 - 12x = 9 - 11x  =>  x = -4.',
+                    '2. Гриби (123): Сашко — x, Оленка — 2x, Сергійко — (x - 21).',
+                    '   x + 2x + (x - 21) = 123  =>  4x = 144  =>  x = 36 (Сашко).',
+                    '   Оленка: 2 · 36 = 72;   Сергійко: 36 - 21 = 15.   Відповідь: 36, 15, 72.',
+                    '3. 11x - (3x + 8) = 8x + 5  =>  0 · x = 13 (коренів немає).',
+                    '4. (a + 6) · 7 = 28  =>  a + 6 = 4  =>  a = -2.   Відповідь: a = -2.'
+                ]
+            },
+            {
+                page: 11,
+                category: 'to1',
+                subject: 'Алгебра • ТО № 1 (Рівняння)',
+                title: 'Тематичне оцінювання № 1 • Варіант 4',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 1 (Рівняння)',
+                    'ВАРІАНТ 4 — Сторінка 11',
+                    '1. Розв’яжіть рівняння:',
+                    '  1) (7/8)x = 2,1  =>  x = 2,1 : (7/8) = (21/10) · (8/7) = 24/10 = 2,4.',
+                    '  2) -6x = 2  =>  x = 2 : (-6) = -1/3.',
+                    '  3) 13x - 10 = 7x + 2  =>  13x - 7x = 2 + 10  =>  6x = 12  =>  x = 2.',
+                    '  4) 7 - 15(x - 2) = 23 - 14x  =>  7 - 15x + 30 = 23 - 14x  =>  37 - 23 = x  =>  x = 14.',
+                    '  Відповідь: 1) 2,4;  2) -1/3;  3) 2;  4) 14.',
+                    '',
+                    '2. Сума трьох натуральних чисел дорівнює 103:',
+                    '  Нехай I число — x, тоді II число — 3x, а III число — (x - 17).',
+                    '  x + 3x + (x - 17) = 103  =>  5x - 17 = 103  =>  5x = 120  =>  x = 24.',
+                    '  II число: 3 · 24 = 72;   III число: 24 - 17 = 7.',
+                    '  Відповідь: 24, 72 і 7.',
+                    '',
+                    '3. Розв’яжіть рівняння:  12x - (5x - 8) = 8 + 7x',
+                    '  12x - 5x + 8 = 8 + 7x  =>  7x + 8 = 7x + 8  =>  0 · x = 0.',
+                    '  Відповідь: будь-яке число (безліч коренів).',
+                    '',
+                    '4. При якому значенні a рівняння (a - 5)x = 27 має корінь x = 9?',
+                    '  Підставимо x = 9:  (a - 5) · 9 = 27  =>  a - 5 = 3  =>  a = 8.',
+                    '  Відповідь: при a = 8.'
+                ]
+            },
+            {
+                page: 12,
+                category: 'to2',
+                subject: 'Алгебра • ТО № 2 (Степінь і одночлени)',
+                title: 'Тематичне оцінювання № 2 • Варіант 1',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 2 (Степінь. Одночлени)',
+                    'ВАРІАНТ 1 — Сторінка 12',
+                    '1. Знайдіть значення виразу:',
+                    '  1) 2³ - 3⁴ = 8 - 81 = -73.',
+                    '  2) 3 · (-0,7)² + 0,2 · (-5)³ = 3 · 0,49 + 0,2 · (-125) = 1,47 - 25 = -23,53.',
+                    '',
+                    '2. Виконайте дії:',
+                    '  1) x⁶ · x⁸ = x¹⁴;   2) (x⁶)⁸ = x⁴⁸;   3) (x⁴)³ · x² = x¹² · x² = x¹⁴;   4) (7x)² = 49x².',
+                    '',
+                    '3. Одночлен стандартного вигляду:',
+                    '  1) -6a⁴b⁵ · 5b² · a⁶ = -30a¹⁰b⁷;     2) (-6m³n²)³ = -216m⁹n⁶.',
+                    '',
+                    '4. Обчисліть:',
+                    '  1) (6 1/4)⁸ · (4/25)⁸ = (25/4 · 4/25)⁸ = 1⁸ = 1.',
+                    '  2) (2/3)⁵ · (1 1/2)⁷ = (2/3)⁵ · (3/2)⁵ · (3/2)² = 1 · 9/4 = 2,25.',
+                    '',
+                    '5. Спростіть вираз:',
+                    '  1) 128x²y³ · (1/4 xy⁵)³ = 128x²y³ · (1/64 x³y¹⁵) = 2x⁵y¹⁸.',
+                    '  2) (-0,1m³n⁶)⁴ · (10m²n³)⁵ = 0,0001m¹²n²⁴ · 100000m¹⁰n¹⁵ = 10m²²n³⁹.',
+                    '  3) 2 5/8 xⁿ⁻²yᵐ⁺⁴ · (-16/63 xⁿ⁺⁵y²ᵐ⁻³) = (21/8) · (-16/63) x²ⁿ⁺³y³ᵐ⁺¹ = -2/3 x²ⁿ⁺³y³ᵐ⁺¹.',
+                    '',
+                    '6. Відомо, що 3ab⁴ = -7. Знайдіть значення виразу:',
+                    '  1) 12ab⁴ = 4 · (3ab⁴) = 4 · (-7) = -28.',
+                    '  2) 3a²b⁸ = 1/3 · (3ab⁴)² = 1/3 · (-7)² = 49/3 = 16 1/3.'
+                ]
+            },
+            {
+                page: 13,
+                category: 'to2',
+                subject: 'Алгебра • ТО № 2 (Степінь і одночлени)',
+                title: 'Тематичне оцінювання № 2 • Варіант 2',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 2 (Степінь. Одночлени)',
+                    'ВАРІАНТ 2 — Сторінка 13',
+                    '1. Знайдіть значення виразу:',
+                    '  1) 2⁴ - 3² = 16 - 9 = 7.',
+                    '  2) (-4)³ · 0,5 + 2 · (-0,2)² = -64 · 0,5 + 2 · 0,04 = -32 + 0,08 = -31,92.',
+                    '',
+                    '2. Виконайте дії:',
+                    '  1) a⁷ · a⁴ = a¹¹;   2) (a⁷)⁴ = a²⁸;   3) a¹⁷ · (a²)³ = a¹⁷ · a⁶ = a²³;   4) (-5m)² = 25m².',
+                    '',
+                    '3. Одночлен стандартного вигляду:',
+                    '  1) -3x³y⁴x⁵ · 4y³ = -12x⁸y⁷;     2) (-2a⁴b³)⁵ = -32a²⁰b¹⁵.',
+                    '',
+                    '4. Обчисліть:',
+                    '  1) (7 2/3)⁹ · (3/23)⁹ = (23/3 · 3/23)⁹ = 1⁹ = 1.',
+                    '  2) (4/7)⁶ · (1 3/4)⁴ = (4/7)² · (4/7 · 7/4)⁴ = 16/49 · 1 = 16/49.',
+                    '',
+                    '5. Спростіть вираз:',
+                    '  1) 81x⁵y · (1/3 xy²)³ = 81x⁵y · (1/27 x³y⁶) = 3x⁸y⁷.',
+                    '  2) (-0,1a²b³)³ · (-10ab²)⁵ = (-0,001a⁶b⁹) · (-100000a⁵b¹⁰) = 100a¹¹b¹⁹.',
+                    '  3) 3 7/9 aⁿ⁻⁴bᵐ⁺³ · (-27/34 aⁿ⁺⁶b³ᵐ⁻¹) = (34/9) · (-27/34) a²ⁿ⁺²b⁴ᵐ⁺² = -3a²ⁿ⁺²b⁴ᵐ⁺².',
+                    '',
+                    '6. Відомо, що 4a³b = -5. Знайдіть значення виразу:',
+                    '  1) -8a³b = -2 · (4a³b) = -2 · (-5) = 10.',
+                    '  2) 4a⁶b² = 1/4 · (4a³b)² = 1/4 · (-5)² = 25/4 = 6,25.'
+                ]
+            },
+            {
+                page: 14,
+                category: 'to2',
+                subject: 'Алгебра • ТО № 2 (Степінь і одночлени)',
+                title: 'Тематичне оцінювання № 2 • Варіант 3',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 2 (Степінь. Одночлени)',
+                    'ВАРІАНТ 3 — Сторінка 14',
+                    '1. Знайдіть значення виразу:',
+                    '  1) 3³ - 2⁵ = 27 - 32 = -5.',
+                    '  2) 0,4 · (-5)² + 0,3 · (-6)³ = 0,4 · 25 + 0,3 · (-216) = 10 - 64,8 = -54,8.',
+                    '',
+                    '2. Виконайте дії:',
+                    '  1) y⁶ · y⁹ = y¹⁵;   2) (y⁶)⁹ = y⁵⁴;   3) y¹⁹ · (y⁵)² = y¹⁹ · y¹⁰ = y²⁹;   4) (-2c)⁴ = 16c⁴.',
+                    '',
+                    '3. Одночлен стандартного вигляду:',
+                    '  1) -5m⁴n⁷ · 2m³n = -10m⁷n⁸;     2) (-4a⁵b)³ = -64a¹⁵b³.',
+                    '',
+                    '4. Обчисліть:',
+                    '  1) (6 4/5)⁷ · (5/34)⁷ = (34/5 · 5/34)⁷ = 1⁷ = 1.',
+                    '  2) (6/11)⁹ · (1 5/6)⁷ = (6/11)² · (6/11 · 11/6)⁷ = 36/121 · 1 = 36/121.',
+                    '',
+                    '5. Спростіть вираз:',
+                    '  1) 125x³y⁴ · (1/5 x²y)³ = 125x³y⁴ · (1/125 x⁶y³) = x⁹y⁷.',
+                    '  2) (-0,1xy⁴)³ · (-10x²y)⁴ = (-0,001x³y¹²) · (10000x⁸y⁴) = -10x¹¹y¹⁶.',
+                    '  3) 3 5/6 aⁿ⁺²bᵐ⁻⁵ · (-12/23 aⁿ⁻³b²ᵐ⁺⁶) = (23/6) · (-12/23) a²ⁿ⁻¹b³ᵐ⁺¹ = -2a²ⁿ⁻¹b³ᵐ⁺¹.',
+                    '',
+                    '6. Відомо, що 2a²b³ = -3. Знайдіть значення виразу:',
+                    '  1) 6a²b³ = 3 · (2a²b³) = 3 · (-3) = -9.',
+                    '  2) 2a⁴b⁶ = 1/2 · (2a²b³)² = 1/2 · (-3)² = 9/2 = 4,5.'
+                ]
+            },
+            {
+                page: 15,
+                category: 'to2',
+                subject: 'Алгебра • ТО № 2 (Степінь і одночлени)',
+                title: 'Тематичне оцінювання № 2 • Варіант 4',
+                lines: [
+                    'АЛГЕБРА • ТЕМАТИЧНЕ ОЦІНЮВАННЯ № 2 (Степінь. Одночлени)',
+                    'ВАРІАНТ 4 — Сторінка 15',
+                    '1. Знайдіть значення виразу:',
+                    '  1) 7² - 5³ = 49 - 125 = -76.',
+                    '  2) 0,5 · (-2)⁵ + 2 · (-0,3)³ = 0,5 · (-32) + 2 · (-0,027) = -16 - 0,054 = -16,054.',
+                    '',
+                    '2. Виконайте дії:',
+                    '  1) a⁵ · a⁸ = a¹³;   2) (a⁵)⁸ = a⁴⁰;   3) (a³)² · a¹⁵ = a⁶ · a¹⁵ = a²¹;   4) (-3p)⁵ = -243p⁵.',
+                    '',
+                    '3. Одночлен стандартного вигляду:',
+                    '  1) -2a⁷b · (-3)a⁴b⁹ = 6a¹¹b¹⁰;     2) (-3a²b³)³ = -27a⁶b⁹.',
+                    '',
+                    '4. Обчисліть:',
+                    '  1) (7 1/5)¹¹ · (5/36)¹¹ = (36/5 · 5/36)¹¹ = 1¹¹ = 1.',
+                    '  2) (9/10)⁶ · (1 1/9)⁸ = (9/10 · 10/9)⁶ · (10/9)² = 1 · 100/81 = 1 19/81.',
+                    '',
+                    '5. Спростіть вираз:',
+                    '  1) 216mn⁴ · (1/6 m²n)³ = 216mn⁴ · (1/216 m⁶n³) = m⁷n⁷.',
+                    '  2) (-0,1a²b³)² · (-10ab³)⁴ = 0,01a⁴b⁶ · 10000a⁴b¹² = 100a⁸b¹⁸.',
+                    '  3) 2 5/7 xⁿ⁺³yᵐ⁻² · (-14/19 xⁿ⁻⁵y³ᵐ⁺⁴) = (19/7) · (-14/19) x²ⁿ⁻²y⁴ᵐ⁺² = -2x²ⁿ⁻²y⁴ᵐ⁺².',
+                    '',
+                    '6. Відомо, що 5x²y³ = -3. Знайдіть значення виразу:',
+                    '  1) -10x²y³ = -2 · (5x²y³) = -2 · (-3) = 6.',
+                    '  2) 5x⁴y⁶ = 1/5 · (5x²y³)² = 1/5 · (-3)² = 9/5 = 1,8.'
+                ]
+            }
+        ];
+
+        // App State
+        let pagesData = [];
+        let customImages = {}; // { [pageNum]: base64DataUrl }
+        let currentFilter = 'all';
+        let activePageNum = null;
+        let currentZoom = 1;
+
+        // Initialize Data from localStorage (version v3 with complete solutions for С. 9 – С. 15)
+        function loadAppState() {
+            try {
+                const savedPages = localStorage.getItem('gdz_galamay_pages_v3');
+                if (savedPages) {
+                    pagesData = JSON.parse(savedPages);
+                } else {
+                    pagesData = JSON.parse(JSON.stringify(DEFAULT_PAGES));
+                    savePagesData();
+                }
+
+                const savedImages = localStorage.getItem('gdz_galamay_custom_imgs_v3');
+                if (savedImages) {
+                    customImages = JSON.parse(savedImages);
+                }
+
+                const savedCover = localStorage.getItem('gdz_galamay_cover_v3');
+                if (savedCover) {
+                    applyCoverImage(savedCover);
+                }
+            } catch (e) {
+                console.error('Storage error:', e);
+                pagesData = JSON.parse(JSON.stringify(DEFAULT_PAGES));
+            }
+        }
+
+        function savePagesData() {
+            try {
+                localStorage.setItem('gdz_galamay_pages_v3', JSON.stringify(pagesData));
+            } catch (e) {
+                console.error('Failed to save pages:', e);
+            }
+        }
+
+        function saveCustomImages() {
+            try {
+                localStorage.setItem('gdz_galamay_custom_imgs_v3', JSON.stringify(customImages));
+            } catch (e) {
+                showToast('Фото завелике для пам’яті браузера');
+            }
+        }
+
+        // Generate a high-resolution realistic squared notebook solution sheet image via HTML5 Canvas
+        function generateNotebookSheetImage(pageObj) {
+            const canvas = document.createElement('canvas');
+            const width = 1040;
+            const height = 1360;
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Paper background
+            ctx.fillStyle = '#fcfdfe';
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Squared grid cells (28px x 28px)
+            const step = 28;
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.22)';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x <= width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // 3. Red vertical notebook margin line on the right
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.48)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(width - 96, 0);
+            ctx.lineTo(width - 96, height);
+            ctx.stroke();
+
+            // 4. Header stamp on the sheet
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = 'italic bold 25px Inter, sans-serif';
+            ctx.fillText(`ГДЗ • Галамай (КІМО) • 7 клас`, 44, 54);
+
+            ctx.fillStyle = '#84cc16';
+            ctx.fillRect(44, 68, 250, 4);
+
+            // Page badge top-right
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = 'italic 900 30px Inter, sans-serif';
+            ctx.fillText(`С. ${pageObj.page}`, width - 86, 56);
+
+            // 5. Handwritten-style blue pen solution lines
+            let cursorY = 114;
+            const lines = pageObj.lines || [
+                `Сторінка ${pageObj.page} — ${pageObj.title}`,
+                'Натисніть кнопку «Завантажити фото відповіді» знизу,',
+                'щоб прикріпити фотографію розв’язання з вашого зошита.'
+            ];
+
+            lines.forEach((line, idx) => {
+                if (line === '') {
+                    cursorY += 14;
+                    return;
+                }
+
+                const isVariantHeader = line.startsWith('ВАРІАНТ');
+                const isMainTitle = idx === 0;
+                const isAnswerLine = line.trim().startsWith('Відповідь:');
+
+                if (isMainTitle) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 22px Inter, sans-serif';
+                } else if (isVariantHeader) {
+                    ctx.fillStyle = '#15803d';
+                    ctx.font = 'italic 900 22px Inter, sans-serif';
+                } else if (isAnswerLine) {
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.font = 'italic bold 19px Inter, sans-serif';
+                } else if (/^\d+\./.test(line.trim())) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 19px Inter, sans-serif';
+                } else {
+                    ctx.fillStyle = '#1e40af';
+                    ctx.font = 'italic 500 18.5px Inter, sans-serif';
+                }
+
+                // Word wrap long lines
+                const maxWidth = width - 154;
+                const words = line.split(' ');
+                let currentLine = '';
+
+                words.forEach(word => {
+                    const testLine = currentLine + word + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && currentLine !== '') {
+                        ctx.fillText(currentLine, 44, cursorY);
+                        currentLine = '   ' + word + ' ';
+                        cursorY += 30;
+                    } else {
+                        currentLine = testLine;
+                    }
+                });
+                ctx.fillText(currentLine, 44, cursorY);
+                cursorY += (isMainTitle || isVariantHeader) ? 36 : 31;
+            });
+
+            // Footer watermark
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.7)';
+            ctx.font = '500 15px Inter, sans-serif';
+            ctx.fillText('Готові відповіді • Галамай 7 клас • Можна збільшити або завантажити PNG ↓', 44, height - 28);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        // Render the vertical list of blue page links (С. 9 ... С. 15)
+        function renderPagesList() {
+            const listEl = document.getElementById('pagesList');
+            listEl.innerHTML = '';
+
+            const filtered = currentFilter === 'all' 
+                ? pagesData 
+                : pagesData.filter(p => p.category === currentFilter);
+
+            filtered.sort((a, b) => a.page - b.page).forEach(item => {
+                const hasPhoto = Boolean(customImages[item.page]);
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <button onclick="openViewer(${item.page})" 
+                        class="group flex items-center gap-3 text-left py-1 px-2 -ml-2 rounded-xl hover:bg-blue-50 active:scale-95 transition">
+                        <span class="font-black italic text-2xl sm:text-[28px] tracking-tight text-[#1d4ed8] group-hover:text-blue-800 underline-offset-4 group-hover:underline">
+                            С. ${item.page}
+                        </span>
+                        ${hasPhoto ? `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                                <i data-lucide="image" class="w-3 h-3"></i> Фото
+                            </span>
+                        ` : `
+                            <span class="opacity-0 group-hover:opacity-100 text-xs font-semibold text-slate-400 transition">
+                                Відкрити →
+                            </span>
+                        `}
+                    </button>
+                `;
+                listEl.appendChild(li);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Open Image Viewer Lightbox
+        function openViewer(pageNum) {
+            const pageObj = pagesData.find(p => p.page === pageNum);
+            if (!pageObj) return;
+
+            activePageNum = pageNum;
+            resetZoom();
+
+            document.getElementById('viewerPageBadge').textContent = `С. ${pageObj.page}`;
+            document.getElementById('viewerTopicTitle').textContent = pageObj.title || `Сторінка ${pageObj.page}`;
+            document.getElementById('viewerSubInfo').textContent = `${pageObj.subject || 'Алгебра • 7 клас'} (Галамай, КІМО)`;
+
+            const imgSrc = customImages[pageNum] || generateNotebookSheetImage(pageObj);
+            document.getElementById('viewerImage').src = imgSrc;
+
+            // Update Prev/Next button states
+            const sorted = [...pagesData].sort((a, b) => a.page - b.page);
+            const idx = sorted.findIndex(p => p.page === pageNum);
+            document.getElementById('prevPageBtn').disabled = idx <= 0;
+            document.getElementById('nextPageBtn').disabled = idx === -1 || idx >= sorted.length - 1;
+
+            const modal = document.getElementById('imageViewerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeViewer() {
+            const modal = document.getElementById('imageViewerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            activePageNum = null;
+        }
+
+        function navigatePage(delta) {
+            if (activePageNum === null) return;
+            const sorted = [...pagesData].sort((a, b) => a.page - b.page);
+            const idx = sorted.findIndex(p => p.page === activePageNum);
+            const nextIdx = idx + delta;
+            if (nextIdx >= 0 && nextIdx < sorted.length) {
+                openViewer(sorted[nextIdx].page);
+            }
+        }
+
+        // Zoom Controls in Image Viewer
+        function changeZoom(delta) {
+            currentZoom = Math.min(2.6, Math.max(0.6, +(currentZoom + delta).toFixed(1)));
+            applyZoom();
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+        }
+
+        function downloadCurrentSheet() {
+            if (activePageNum === null) return;
+            const imgSrc = document.getElementById('viewerImage').src;
+            const link = document.createElement('a');
+            link.href = imgSrc;
+            link.download = `GDZ_Galamay_7klas_Storinka_${activePageNum}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Картинку С. ${activePageNum} завантажено!`);
+        }
+
+        function applyZoom() {
+            const wrapper = document.getElementById('imageWrapper');
+            wrapper.style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoomLevelText').textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        // Upload / Replace Photo for Current Page
+        function handlePagePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file || activePageNum === null) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Compress image slightly via canvas to fit smoothly in localStorage
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+                    customImages[activePageNum] = compressedDataUrl;
+                    saveCustomImages();
+                    document.getElementById('viewerImage').src = compressedDataUrl;
+                    renderPagesList();
+                    showToast(`Фото для С. ${activePageNum} збережено!`);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // Upload / Replace Cover Photo
+        function handleCoverUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    localStorage.setItem('gdz_galamay_cover_v3', e.target.result);
+                } catch (err) {}
+                applyCoverImage(e.target.result);
+                showToast('Обкладинку оновлено!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyCoverImage(src) {
+            const img = document.getElementById('customCoverImg');
+            const replica = document.getElementById('defaultCoverReplica');
+            img.src = src;
+            img.classList.remove('hidden');
+            replica.classList.add('hidden');
+        }
+
+        // Hamburger Drawer Logic
+        const drawer = document.getElementById('navDrawer');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+        function openDrawer() {
+            drawer.classList.remove('-translate-x-full');
+            drawerBackdrop.classList.remove('hidden');
+        }
+
+        function closeDrawer() {
+            drawer.classList.add('-translate-x-full');
+            drawerBackdrop.classList.add('hidden');
+        }
+
+        document.getElementById('hamburgerBtn').addEventListener('click', openDrawer);
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        function filterPages(cat) {
+            currentFilter = cat;
+            renderPagesList();
+            closeDrawer();
+        }
+
+        function resetFilter() {
+            currentFilter = 'all';
+            renderPagesList();
+        }
+
+        // Add Page Modal Logic
+        function openAddPageModal() {
+            const modal = document.getElementById('addPageModal');
+            const maxPage = pagesData.reduce((max, p) => Math.max(max, p.page), 15);
+            document.getElementById('newPageNumber').value = maxPage + 1;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddPageModal() {
+            const modal = document.getElementById('addPageModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('addPageForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const num = parseInt(document.getElementById('newPageNumber').value, 10);
+            const cat = document.getElementById('newPageCategory').value;
+            const title = document.getElementById('newPageTitle').value.trim() || `Тематичне оцінювання • Сторінка ${num}`;
+            const subjectLabel = cat === 'geometry' ? 'Геометрія • 7 клас' : (cat === 'to2' ? 'Алгебра • ТО № 2' : 'Алгебра • ТО № 1');
+
+            if (!pagesData.some(p => p.page === num)) {
+                pagesData.push({
+                    page: num,
+                    category: cat,
+                    subject: subjectLabel,
+                    title: title,
+                    lines: [
+                        `${title} — Стор. ${num}`,
+                        subjectLabel,
+                        'Натисніть «Завантажити фото відповіді» знизу,',
+                        'щоб додати фотографію розв’язання для цієї сторінки.'
+                    ]
+                });
+                savePagesData();
+                renderPagesList();
+                showToast(`Сторінку С. ${num} додано!`);
+            } else {
+                showToast(`Сторінка С. ${num} вже існує`);
+            }
+            closeAddPageModal();
+            openViewer(num);
+        });
+
+        function resetAllCustomPhotos() {
+            customImages = {};
+            localStorage.removeItem('gdz_galamay_custom_imgs_v3');
+            localStorage.removeItem('gdz_galamay_cover_v3');
+            document.getElementById('customCoverImg').classList.add('hidden');
+            document.getElementById('defaultCoverReplica').classList.remove('hidden');
+            renderPagesList();
+            closeDrawer();
+            showToast('Завантажені фото скинуто');
+        }
+
+        // Keyboard support (Esc, Left/Right arrows in Viewer)
+        document.addEventListener('keydown', (e) => {
+            if (activePageNum === null) return;
+            if (e.key === 'Escape') closeViewer();
+            if (e.key === 'ArrowLeft') navigatePage(-1);
+            if (e.key === 'ArrowRight') navigatePage(1);
+        });
+
+        // Toast Notification
+        let toastTimer;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = text;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            renderPagesList();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
